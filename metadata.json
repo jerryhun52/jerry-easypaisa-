@@ -1,0 +1,6 @@
+{
+  "name": "PakPay Transfer",
+  "description": "Mobile money transfer app supporting all Pakistani banks and digital wallets with instant confirmation and live receipts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
