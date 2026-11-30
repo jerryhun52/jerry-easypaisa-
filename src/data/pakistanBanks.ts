@@ -8,7 +8,10 @@ export interface PakistanBank {
   brandColor: string;
   code: string;
   isEasypaisa?: boolean;
+  isPakPay?: boolean;
 }
+
+export type TransferChannel = 'pakpay' | 'bank' | 'wallet' | 'raast' | 'cnic';
 
 export interface TransferRecord {
   id: string;
@@ -20,8 +23,20 @@ export interface TransferRecord {
   bank: PakistanBank;
   senderName: string;
   senderAccount: string;
+  message?: string;
+  transferChannel?: TransferChannel;
   timestamp: string; // ISO string captured at Send time
 }
+
+export const PAKPAY_WALLET: PakistanBank = {
+  id: 'pakpay',
+  name: 'PakPay Wallet',
+  shortName: 'PakPay',
+  category: 'wallet',
+  brandColor: '#08B665',
+  code: 'PP',
+  isPakPay: true,
+};
 
 export const PAKISTAN_BANKS: PakistanBank[] = [
   // Mobile Wallets & Digital Fintechs
