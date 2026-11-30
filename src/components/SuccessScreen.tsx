@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, Share2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, ChevronRight, X } from 'lucide-react';
 import {
   formatAccountDisplay,
   formatAmountParts,
@@ -8,9 +8,12 @@ import {
 } from '../data/pakistanBanks';
 import {
   BankEmblemCircle,
-  PakPayLogo,
+  BankMicroIcon,
+  EasypaisaSmallLogo,
   ReceiptLineIcon,
+  ShareNodesIcon,
   StarBadgeIcon,
+  YellowInfoIcon,
 } from './EasypaisaIcons';
 
 interface SuccessScreenProps {
@@ -19,162 +22,203 @@ interface SuccessScreenProps {
   onViewReceipt: () => void;
 }
 
-const RAY_ANGLES = [15, 50, 90, 130, 165, 200, 240, 285, 325];
-
 export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   transfer,
   onClose,
   onViewReceipt,
 }) => {
   const [shareToast, setShareToast] = useState<string | null>(null);
+  const [showConfetti, setShowConfetti] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowConfetti(false), 900);
+    return () => clearTimeout(timer);
+  }, [transfer.id]);
 
   const { integer, decimals } = formatAmountParts(transfer.amount);
   const displayAccount = formatAccountDisplay(transfer.accountNumber, transfer.maskAccount);
   const { dateStr, timeStr } = formatLiveDateTime(transfer.timestamp);
-  const isPakPay = Boolean(transfer.bank.isPakPay);
+  const isEasypaisa = Boolean(transfer.bank.isEasypaisa);
+  const isWallet = transfer.bank.category === 'wallet';
+  const initialLetter = transfer.receiverName.trim().charAt(0).toUpperCase() || 'R';
 
   const handleShare = async () => {
     const shareText = [
-      `PakPay Test Wallet - Simulated Transfer`,
       `Rs. ${integer}${decimals} Successfully Sent to ${transfer.receiverName}`,
       `Bank/Wallet: ${transfer.bank.name}`,
       `Account/Number: ${displayAccount}`,
       `Date & Time: ${dateStr}, ${timeStr}`,
-      `Transaction ID: #${transfer.transactionId}`,
+      `Transaction ID: ${transfer.transactionId}`,
     ].join('\n');
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `PakPay Transfer - Rs. ${integer}${decimals}`,
+          title: `Transfer Receipt - Rs. ${integer}${decimals}`,
           text: shareText,
         });
         return;
       } catch {
-        // Fallback to clipboard
+        // User cancelled or share failed; fall back to clipboard
       }
     }
 
     try {
       await navigator.clipboard.writeText(shareText);
-      setShareToast('Transfer details copied to clipboard');
+      setShareToast('Receipt details copied to clipboard');
     } catch {
-      setShareToast('Tap receipt icon to view or save');
+      setShareToast('Receipt ready — tap View Receipt to save image');
     }
-    setTimeout(() => setShareToast(null), 2400);
+    setTimeout(() => setShareToast(null), 2600);
   };
 
   return (
-    <div className="min-h-screen sm:min-h-[780px] w-full bg-gradient-to-b from-[#BCECD0] via-[#E5F7EC] to-[#FFFFFF] flex flex-col justify-between relative select-none">
-      {/* Main Center Content */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 pt-12 pb-8 text-center">
-        {/* Gold Coin Checkmark with Radiating Ticks */}
-        <div className="relative w-36 h-36 flex items-center justify-center mb-6">
-          {RAY_ANGLES.map((deg) => (
-            <span
-              key={deg}
-              aria-hidden="true"
-              className="absolute w-1 h-4 rounded-full bg-[#08B665]"
-              style={{
-                transform: `rotate(${deg}deg) translateY(-60px)`,
-              }}
-            />
-          ))}
-          <div
-            className="w-24 h-24 rounded-full flex items-center justify-center shadow-md border border-[#C99E49]/40 animate-pop-in"
-            style={{
-              background:
-                'radial-gradient(circle at 32% 28%, #F8E5B2 0%, #D9B15E 65%, #BA8F39 100%)',
-            }}
-          >
-            <Check className="w-13 h-13 text-[#08B665] stroke-[3.8] drop-shadow-xs" />
+    <div className="min-h-screen sm:min-h-[740px] w-full bg-white flex flex-col justify-between relative select-none">
+      {/* Top Bar with Close Button */}
+      <div className="flex items-center justify-end px-3 pt-3">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close confirmation and start new transfer"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#9E9E9E] hover:text-[#1E1E1E] hover:bg-slate-100 active:scale-95 transition-all"
+        >
+          <X className="w-7 h-7 stroke-[1.6]" />
+        </button>
+      </div>
+
+      {/* Center Confirmation Content */}
+      <div className="flex-1 flex flex-col items-center pt-4 pb-6">
+        {/* Green Checkmark Emblem with Celebration Burst */}
+        <div className="relative flex items-center justify-center w-24 h-24 mb-5">
+          {showConfetti && (
+            <div className="absolute inset-0 pointer-events-none animate-confetti-fade">
+              <span className="absolute top-1 left-5 w-2 h-2 rounded-xs bg-[#6366F1] rotate-12" />
+              <span className="absolute top-2 right-4 w-2 h-2 rounded-full bg-[#08B665]" />
+              <span className="absolute top-9 left-1 w-2 h-1.5 rounded-xs bg-[#FACC15] -rotate-12" />
+              <span className="absolute top-8 right-1 w-2 h-2 rounded-xs bg-[#EF4444] rotate-45" />
+              <span className="absolute bottom-2 left-6 w-2 h-2 rounded-xs bg-[#0EA5E9] rotate-12" />
+              <span className="absolute bottom-3 right-5 w-1.5 h-2 rounded-full bg-[#F97316]" />
+            </div>
+          )}
+          <div className="w-[74px] h-[74px] rounded-full bg-[#08B665] flex items-center justify-center shadow-xs animate-pop-in">
+            <Check className="w-10 h-10 text-white stroke-[3]" />
           </div>
         </div>
 
-        {/* Amount */}
-        <div className="text-[34px] font-bold text-[#1E1E1E] tracking-tight tabular-nums leading-none">
-          Rs. {integer}
-          {decimals}
+        {/* Amount Display matching screenshot typography */}
+        <div className="flex items-baseline justify-center tabular-nums px-4">
+          <span className="text-[19px] font-semibold text-[#1E1E1E] self-start mt-1 mr-0.5 leading-none">
+            Rs.
+          </span>
+          <span className="text-[44px] font-semibold text-[#1E1E1E] tracking-[-0.02em] leading-none">
+            {integer}
+          </span>
+          <span className="text-[22px] font-normal text-[#1E1E1E] leading-none">
+            {decimals}
+          </span>
         </div>
 
-        <p className="text-[15.5px] font-medium text-[#374151] mt-2">
+        {/* Status Text */}
+        <p className="text-[17px] font-semibold text-[#1E1E1E] mt-2.5">
           Successfully Sent to
         </p>
 
-        <p className="text-[11.5px] font-semibold text-[#066B3B] mt-1">
-          Simulated Transaction &middot; Test Mode
-        </p>
-
-        {/* Receiver Emblem */}
-        <div className="mt-7 relative">
-          <div className="w-16 h-16 rounded-full bg-white shadow-xs border border-slate-100 flex items-center justify-center">
-            {isPakPay ? (
-              <PakPayLogo className="w-10 h-10" />
+        {/* Receiver Circle Emblem */}
+        <div className="mt-5 relative">
+          <div className="w-[76px] h-[76px] rounded-full border-[1.4px] border-[#08B665] bg-white flex items-center justify-center">
+            {isEasypaisa ? (
+              <span className="text-[24px] font-medium text-[#1E1E1E] leading-none">
+                {initialLetter}
+              </span>
             ) : (
-              <BankEmblemCircle className="w-10 h-10" />
+              <BankEmblemCircle className="w-12 h-12" />
             )}
           </div>
-          {!isPakPay && (
-            <StarBadgeIcon className="w-5 h-5 absolute -bottom-0.5 -right-0.5" />
+          {!isEasypaisa && (
+            <StarBadgeIcon className="w-[22px] h-[22px] absolute -bottom-0.5 -right-0.5" />
           )}
         </div>
 
-        {/* Receiver Name, Bank, Number & Live Timestamp */}
-        <div className="mt-3.5 space-y-0.5 max-w-full">
-          <p className="text-[19px] font-bold text-[#1E1E1E] leading-snug break-words">
+        {/* Receiver Details */}
+        <div className="mt-3.5 px-6 text-center max-w-full">
+          <p className="text-[15.5px] font-medium text-[#1E1E1E] leading-snug break-words">
             {transfer.receiverName}
           </p>
-          {!isPakPay && (
-            <p className="text-[13.5px] font-medium text-[#374151] break-words">
+
+          {!isEasypaisa && (
+            <p className="text-[15px] font-normal text-[#1E1E1E] mt-0.5 leading-snug break-words">
               {transfer.bank.name}
             </p>
           )}
-          <p className="text-[15px] text-[#262626] tabular-nums pt-0.5">
-            {displayAccount}
-          </p>
-          <p className="text-[12px] text-[#6B7280] tabular-nums pt-1.5">
+
+          <div className="mt-1 flex items-center justify-center gap-1.5">
+            {isEasypaisa ? (
+              <EasypaisaSmallLogo className="w-[17px] h-[17px] shrink-0" />
+            ) : (
+              <BankMicroIcon className="w-[17px] h-[17px] shrink-0" />
+            )}
+            <span className="text-[14.5px] font-normal text-[#262626] tabular-nums tracking-tight">
+              {displayAccount}
+            </span>
+          </div>
+
+          {/* Live Date & Time */}
+          <p className="mt-2.5 text-[12.5px] font-normal text-[#6B7280] tabular-nums">
             {dateStr} &bull; {timeStr}
           </p>
         </div>
-      </div>
 
-      {/* Bottom Action Bar matching Screen 6 */}
-      <div className="px-5 pb-8 pt-2 space-y-3">
-        {shareToast && (
-          <div className="text-center">
-            <span className="inline-block px-4 py-2 rounded-xl bg-[#1E1E1E] text-white text-xs font-medium shadow-md">
-              {shareToast}
-            </span>
+        {/* Important Details Section (shown for Banks and non-Easypaisa Wallets) */}
+        {!isEasypaisa && (
+          <div className="w-full mt-7">
+            <p className="px-5 pb-2.5 text-[14.5px] font-semibold text-[#1E1E1E]">
+              Important Details for you
+            </p>
+            <div className="border-t border-[#F1F1F1] bg-[#FAFAFA]/70 px-5 py-3.5 flex items-start gap-3">
+              <YellowInfoIcon className="w-5 h-5 shrink-0 mt-0.5" />
+              <p className="text-[13px] leading-[1.45] text-[#262626]">
+                Money has been sent from Easypaisa to receiver&apos;s{' '}
+                {isWallet ? 'wallet' : 'bank'} account. To confirm check with the receiver
+              </p>
+            </div>
           </div>
         )}
 
-        <div className="flex items-center gap-3">
+        {/* Action List Rows (View Receipt & Share) */}
+        <div className={`w-full ${isEasypaisa ? 'mt-8' : 'mt-2'} border-t border-b border-[#EAEAEA] divide-y divide-[#EAEAEA]`}>
           <button
             type="button"
-            onClick={onClose}
-            className="flex-1 h-12 rounded-full border-[1.5px] border-[#08B665] bg-white hover:bg-[#08B665]/5 text-[14.5px] font-semibold text-[#1E1E1E] active:scale-[0.99] transition-all"
+            onClick={onViewReceipt}
+            className="w-full min-h-[56px] px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 active:bg-slate-100 transition-colors text-left"
           >
-            Back to home
+            <span className="flex items-center gap-3.5">
+              <ReceiptLineIcon className="w-5 h-5 shrink-0" />
+              <span className="text-[15px] font-medium text-[#1E1E1E]">View Receipt</span>
+            </span>
+            <ChevronRight className="w-5 h-5 text-[#1E1E1E] stroke-[1.8]" />
           </button>
 
           <button
             type="button"
             onClick={handleShare}
-            aria-label="Share transfer"
-            className="w-12 h-12 rounded-full border-[1.5px] border-[#08B665] bg-white hover:bg-[#08B665]/5 flex items-center justify-center text-[#1E1E1E] active:scale-95 transition-all shrink-0"
+            className="w-full min-h-[56px] px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 active:bg-slate-100 transition-colors text-left"
           >
-            <Share2 className="w-5 h-5 stroke-[1.8]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onViewReceipt}
-            aria-label="View transaction receipt"
-            className="w-12 h-12 rounded-full border-[1.5px] border-[#08B665] bg-white hover:bg-[#08B665]/5 flex items-center justify-center text-[#1E1E1E] active:scale-95 transition-all shrink-0"
-          >
-            <ReceiptLineIcon className="w-5 h-5" />
+            <span className="flex items-center gap-3.5">
+              <ShareNodesIcon className="w-5 h-5 shrink-0" />
+              <span className="text-[15px] font-medium text-[#1E1E1E]">Share</span>
+            </span>
+            <ChevronRight className="w-5 h-5 text-[#1E1E1E] stroke-[1.8]" />
           </button>
         </div>
+      </div>
+
+      {/* Bottom Safe Spacer + Toast */}
+      <div className="px-5 pb-6 pt-2 flex justify-center">
+        {shareToast && (
+          <div className="px-4 py-2.5 rounded-xl bg-[#1E1E1E] text-white text-xs font-medium shadow-lg">
+            {shareToast}
+          </div>
+        )}
       </div>
     </div>
   );

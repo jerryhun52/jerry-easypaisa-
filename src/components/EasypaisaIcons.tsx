@@ -1,45 +1,34 @@
 import React from 'react';
 
-export const PakPayLogo: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
-  <svg viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-    <circle cx="14" cy="14" r="13" fill="#08B665" />
+export const EasypaisaSmallLogo: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path
-      d="M10 8.5H15.2C17.4 8.5 19 9.9 19 12C19 14.1 17.4 15.5 15.2 15.5H12.4V19.5H10V8.5ZM12.4 13.4H14.9C15.9 13.4 16.6 12.8 16.6 12C16.6 11.2 15.9 10.6 14.9 10.6H12.4V13.4Z"
+      d="M12 2.5C6.75 2.5 2.5 6.5 2.5 11.75C2.5 16.5 6.1 20.5 11.4 21.1C15.5 21.55 19.2 19.6 20.7 16.4H15.8C14.8 17.5 13.4 18.1 11.6 18.1C8.8 18.1 6.7 16.3 6.2 13.7H21.2C21.4 12.9 21.5 12.1 21.5 11.3C21.5 6.2 17.4 2.5 12 2.5Z"
+      fill="#00A859"
+    />
+    <path
+      d="M6.3 10.6C6.9 8.1 9.1 6.4 12 6.4C14.8 6.4 16.9 8.1 17.4 10.6H6.3Z"
       fill="#FFFFFF"
     />
-  </svg>
-);
-
-export const WalletGraphicBadge: React.FC<{ className?: string }> = ({ className = 'w-14 h-12' }) => (
-  <svg viewBox="0 0 72 60" fill="none" className={className} aria-hidden="true">
-    <rect x="6" y="14" width="50" height="36" rx="10" fill="#0B8F4E" />
-    <rect x="10" y="18" width="42" height="28" rx="7" fill="#10B967" />
     <path
-      d="M42 26H58C60.2 26 62 27.8 62 30V36C62 38.2 60.2 40 58 40H42C39.8 40 38 38.2 38 36V30C38 27.8 39.8 26 42 26Z"
-      fill="#076E3B"
+      d="M3.3 9.2C4.2 5.4 7.7 2.5 12 2.5C15.5 2.5 18.5 4.3 20.1 7.1L16.5 8.1C15.5 6.8 13.9 6.1 12 6.1C9.5 6.1 7.4 7.5 6.5 9.6L3.3 9.2Z"
+      fill="#1E293B"
     />
-    <circle cx="46" cy="33" r="2.5" fill="#A7F3D0" />
-    {/* Floating coins */}
-    <circle cx="24" cy="14" r="8" fill="#FACC15" stroke="#EAB308" strokeWidth="1.5" />
-    <text x="24" y="17.5" textAnchor="middle" fill="#854D0E" fontSize="9" fontWeight="800">
-      P
-    </text>
-    <circle cx="38" cy="24" r="7" fill="#FDE047" stroke="#EAB308" strokeWidth="1.5" />
-    <text x="38" y="27" textAnchor="middle" fill="#854D0E" fontSize="8" fontWeight="800">
-      P
-    </text>
   </svg>
 );
 
 export const BankEmblemCircle: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => (
   <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    {/* Stylized green bank facade matching screenshot */}
     <path d="M12 21L32 13L52 21V24H12V21Z" fill="#0A6B49" />
     <rect x="29" y="10" width="6" height="4" rx="1" fill="#0A6B49" />
     <rect x="14" y="25" width="36" height="3.5" rx="1" fill="#109060" />
+    {/* Columns */}
     <rect x="17" y="30" width="4.5" height="12" rx="1" fill="#0A6B49" />
     <rect x="25.5" y="30" width="4.5" height="12" rx="1" fill="#0A6B49" />
     <rect x="34" y="30" width="4.5" height="12" rx="1" fill="#0A6B49" />
     <rect x="42.5" y="30" width="4.5" height="12" rx="1" fill="#0A6B49" />
+    {/* Base steps */}
     <rect x="13" y="43.5" width="38" height="3" rx="1" fill="#109060" />
     <path d="M15 50C24 47.5 40 47.5 49 50" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
