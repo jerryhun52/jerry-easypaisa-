@@ -106,8 +106,8 @@ export default function App() {
 
   if (activeTransfer) {
     return (
-      <div className="min-h-screen bg-white sm:bg-[#F2F4F3] flex justify-center sm:py-6 sm:px-4">
-        <div className="w-full sm:max-w-[410px] bg-white sm:rounded-3xl sm:shadow-xl sm:border sm:border-slate-200/70 overflow-hidden">
+      <div className="min-h-screen bg-white md:bg-[#F2F4F3] flex justify-center md:py-6 md:px-4">
+        <div className="w-full md:max-w-[440px] bg-white md:rounded-3xl md:shadow-xl md:border md:border-slate-200/70 overflow-hidden">
           <SuccessScreen
             transfer={activeTransfer}
             onClose={() => {

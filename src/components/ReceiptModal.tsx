@@ -37,13 +37,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const cleanAcc = transfer.accountNumber.replace(/\s+/g, '');
   const ibanSuffix = cleanAcc.length >= 4 ? cleanAcc.slice(-4) : cleanAcc;
   const maskedRaastIban = `PK****************${ibanSuffix}`;
+  const isPakPay = Boolean(transfer.bank.isPakPay);
 
   const senderName = transfer.senderName || 'Muhammad Javid';
   const senderAccount = transfer.senderAccount || '03251450800';
 
   const handleShare = async () => {
     const text = [
-      `Easypaisa`,
+      `PakPay Test Wallet - Simulated Receipt`,
       `Transaction ID: #${transfer.transactionId}`,
       `Date & Time: ${fullDateStr}, ${timeStr}`,
       `Sent to: ${transfer.receiverName} (${transfer.bank.name})`,
@@ -66,7 +67,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
     try {
       await navigator.clipboard.writeText(text);
-      setToast('Sample receipt copied to clipboard');
+      setToast('Receipt details copied to clipboard');
       setTimeout(() => setToast(null), 2200);
     } catch {
       setToast('Unable to copy receipt');
@@ -78,7 +79,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     const canvas = document.createElement('canvas');
     const scale = 2;
     const width = 420;
-    const height = 740;
+    const height = isPakPay ? 680 : 740;
     canvas.width = width * scale;
     canvas.height = height * scale;
     const ctx = canvas.getContext('2d');
@@ -86,17 +87,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
     ctx.scale(scale, scale);
 
-    // Mint backdrop matching screen
     ctx.fillStyle = '#DCF3E6';
     ctx.fillRect(0, 0, width, height);
 
-    // Inner white receipt card
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
     ctx.roundRect(18, 22, width - 36, height - 44, 18);
     ctx.fill();
 
-    // Gold coin emblem
     const cx = width / 2;
     const cy = 78;
     const grad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 32);
@@ -107,7 +105,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Green checkmark inside coin
     ctx.strokeStyle = '#08B665';
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
@@ -118,7 +115,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     ctx.lineTo(cx + 13, cy - 8);
     ctx.stroke();
 
-    // Title & Status Label
     ctx.fillStyle = '#1E1E1E';
     ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'center';
@@ -126,7 +122,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
     ctx.fillStyle = '#52525B';
     ctx.font = '500 12.5px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Money has been sent  •  ', cx, 155);
+    ctx.fillText('Money has been sent  •  Simulated', cx, 155);
 
     const drawRow = (label: string, value: string, y: number, boldValue = false) => {
       ctx.textAlign = 'left';
@@ -156,46 +152,60 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     drawRow('Funding Source', 'PakPay Test Wallet', 262);
     drawDivider(284);
 
+    let y = 312;
     ctx.textAlign = 'left';
     ctx.fillStyle = '#1E1E1E';
     ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Sent to', 36, 312);
-
-    drawRow('Name', transfer.receiverName, 342);
-    drawRow('Bank / Wallet', transfer.bank.shortName, 372);
-    drawRow('Raast IBAN', maskedRaastIban, 402);
-    drawRow('Account Number', displayAccount, 432);
-    drawDivider(454);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#1E1E1E';
-    ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Sent by', 36, 482);
-
-    drawRow('Name', senderName, 512);
-    drawRow('Account Number', senderAccount, 542);
-    drawDivider(564);
+    ctx.fillText('Sent to', 36, y);
+    y += 30;
+    drawRow('Name', transfer.receiverName, y);
+    y += 30;
+    if (!isPakPay) {
+      drawRow('Bank / Wallet', transfer.bank.shortName, y);
+      y += 30;
+      drawRow('Raast IBAN', maskedRaastIban, y);
+      y += 30;
+    }
+    drawRow('Account Number', displayAccount, y);
+    y += 22;
+    drawDivider(y);
+    y += 28;
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#1E1E1E';
     ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Charges', 36, 592);
+    ctx.fillText('Sent by', 36, y);
+    y += 30;
+    drawRow('Name', senderName, y);
+    y += 30;
+    drawRow('Account Number', senderAccount, y);
+    y += 22;
+    drawDivider(y);
+    y += 28;
 
-    drawRow('Amount', `Rs. ${integer}${decimals}`, 620);
-    drawRow('Fee', 'Rs. 0.00', 648);
-    drawDivider(666);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1E1E1E';
+    ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Charges', 36, y);
+    y += 28;
+    drawRow('Amount', `Rs. ${integer}${decimals}`, y);
+    y += 28;
+    drawRow('Fee', 'Rs. 0.00', y);
+    y += 18;
+    drawDivider(y);
+    y += 28;
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#1E1E1E';
     ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Total Amount', 36, 694);
+    ctx.fillText('Total Amount', 36, y);
     ctx.textAlign = 'right';
-    ctx.fillText(`Rs. ${integer}${decimals}`, width - 36, 694);
+    ctx.fillText(`Rs. ${integer}${decimals}`, width - 36, y);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6B7280';
     ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Paid via PakPay  •  Simulated Transaction', cx, 718);
+    ctx.fillText('Paid via PakPay  •  Simulated Transaction', cx, height - 22);
 
     const link = document.createElement('a');
     link.download = `pakpay-receipt-${transfer.transactionId}.png`;
@@ -210,7 +220,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       aria-modal="true"
       aria-labelledby="receipt-page-title"
     >
-      {/* Top close affordance without UI Demo label */}
       <div className="w-full max-w-[430px] mx-auto px-4 pt-3 flex items-center justify-end">
         <button
           type="button"
@@ -225,12 +234,12 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       {/* Main White Receipt Card */}
       <div className="w-full max-w-[430px] mx-auto px-4 pb-4 flex-1 flex flex-col justify-center">
         <div className="bg-white rounded-2xl shadow-sm border border-[#E6EFEA] px-5 pt-6 pb-5">
-          {/* Gold Coin Check Emblem + Title */}
           <div className="flex flex-col items-center text-center pb-5 border-b border-[#EFEFEF]">
             <div
               className="w-16 h-16 rounded-full flex items-center justify-center shadow-inner mb-3.5 border border-[#C99E49]/40"
               style={{
-                background: 'radial-gradient(circle at 32% 28%, #F8E5B2 0%, #D9B15E 65%, #BA8F39 100%)',
+                background:
+                  'radial-gradient(circle at 32% 28%, #F8E5B2 0%, #D9B15E 65%, #BA8F39 100%)',
               }}
             >
               <Check className="w-9 h-9 text-[#08B665] stroke-[3.5] drop-shadow-xs" />
@@ -244,13 +253,11 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <p className="text-[13px] text-[#52525B] mt-0.5 text-center">
               Money has been sent
             </p>
-            <p className="text-[11px] text-[#6B7280] mt-0.5 text-center">
-              Money has been sent 
-            
+            <p className="text-[11px] font-medium text-[#066B3B] mt-0.5 text-center">
+              Simulated Transfer
             </p>
           </div>
 
-          {/* Transaction Metadata */}
           <div className="py-4 space-y-3 text-[13.5px] border-b border-[#EFEFEF]">
             <div className="flex items-center justify-between gap-4">
               <span className="text-[#52525B]">Transaction ID</span>
@@ -272,7 +279,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </div>
           </div>
 
-          {/* Sent to */}
           <div className="py-4 space-y-2.5 text-[13.5px] border-b border-[#EFEFEF]">
             <h3 className="text-[14px] font-bold text-[#1E1E1E] pb-0.5">Sent to</h3>
             <div className="flex items-center justify-between gap-4">
@@ -281,18 +287,22 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                 {transfer.receiverName}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[#52525B]">Bank / Wallet</span>
-              <span className="font-medium text-[#1E1E1E] text-right">
-                {transfer.bank.name}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[#52525B]">Raast IBAN</span>
-              <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
-                {maskedRaastIban}
-              </span>
-            </div>
+            {!isPakPay && (
+              <>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#52525B]">Bank / Wallet</span>
+                  <span className="font-medium text-[#1E1E1E] text-right">
+                    {transfer.bank.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#52525B]">Raast IBAN</span>
+                  <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
+                    {maskedRaastIban}
+                  </span>
+                </div>
+              </>
+            )}
             <div className="flex items-center justify-between gap-4">
               <span className="text-[#52525B]">Account Number</span>
               <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
@@ -301,7 +311,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </div>
           </div>
 
-          {/* Sent by */}
           <div className="py-4 space-y-2.5 text-[13.5px] border-b border-[#EFEFEF]">
             <h3 className="text-[14px] font-bold text-[#1E1E1E] pb-0.5">Sent by</h3>
             <div className="flex items-center justify-between gap-4">
@@ -316,7 +325,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </div>
           </div>
 
-          {/* Charges */}
           <div className="py-4 space-y-2.5 text-[13.5px] border-b border-[#EFEFEF]">
             <h3 className="text-[14px] font-bold text-[#1E1E1E] pb-0.5">Charges</h3>
             <div className="flex items-center justify-between gap-4">
@@ -332,7 +340,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </div>
           </div>
 
-          {/* Total Amount */}
           <div className="pt-4 pb-4 flex items-center justify-between gap-4 border-b border-[#EFEFEF]">
             <span className="text-[15px] font-bold text-[#1E1E1E]">Total Amount</span>
             <span className="text-[16px] font-bold text-[#1E1E1E] tabular-nums">
@@ -341,7 +348,6 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </span>
           </div>
 
-          {/* Footer Brand Mark */}
           <div className="pt-4 flex items-center justify-center gap-1.5 text-[12px] text-[#52525B]">
             <span>Paid via</span>
             <span className="font-bold text-[#08B665]">PakPay</span>
@@ -350,7 +356,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
         </div>
       </div>
 
-      {/* Bottom Action Bar: Back to Home + Share + Download */}
+      {/* Bottom Action Bar */}
       <div className="w-full max-w-[430px] mx-auto px-4 pb-6 pt-1 space-y-2">
         {toast && (
           <div className="text-center">

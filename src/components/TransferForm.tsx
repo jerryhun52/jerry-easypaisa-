@@ -263,7 +263,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                   Enter Amount (PKR)
                 </label>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-lg font-bold text-[#1A1A1A]">Rs.</span>
+                  <span className="text-xl font-bold text-[#1A1A1A]">Rs.</span>
                   <input
                     ref={amountInputRef}
                     id="transfer-amount"
@@ -278,7 +278,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                     }}
                     onChange={(e) => handleAmountChange(e.target.value)}
                     placeholder="0"
-                    className="w-full bg-transparent text-3xl font-bold text-[#1A1A1A] tabular-nums placeholder:text-slate-300 focus:outline-none"
+                    className="w-full bg-transparent text-4xl font-bold text-[#1A1A1A] tabular-nums placeholder:text-slate-300 focus:outline-none"
                   />
                 </div>
                 <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
@@ -360,7 +360,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                       if (error) setError(null);
                     }}
                     placeholder="e.g. Farzana or KUMAIL ABASS"
-                    className="w-full h-12 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-[#1A1A1A] placeholder:text-slate-400 focus:outline-none focus:border-[#00A859] focus:ring-2 focus:ring-[#00A859]/15"
+                    className="w-full h-13 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-[15px] text-[#1A1A1A] placeholder:text-slate-400 focus:outline-none focus:border-[#00A859] focus:ring-2 focus:ring-[#00A859]/15"
                   />
                 </div>
               </div>
@@ -408,7 +408,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                         ? 'e.g. 03001234567 or 91414140'
                         : 'e.g. 1100123456789001'
                     }
-                    className="w-full h-12 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-[#1A1A1A] tabular-nums placeholder:text-slate-400 focus:outline-none focus:border-[#00A859] focus:ring-2 focus:ring-[#00A859]/15"
+                    className="w-full h-13 pl-10 pr-4 rounded-xl border border-slate-200 bg-white text-[15px] text-[#1A1A1A] tabular-nums placeholder:text-slate-400 focus:outline-none focus:border-[#00A859] focus:ring-2 focus:ring-[#00A859]/15"
                   />
                 </div>
                 {maskAccount && accountNumber.trim().length > 6 && (
@@ -441,14 +441,14 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                   type="button"
                   onClick={() => setIsQrModalOpen(true)}
                   aria-label="Scan payment QR code"
-                  className="h-13 px-4 rounded-xl border border-[#00A859] bg-white hover:bg-[#00A859]/5 active:scale-[0.99] text-[#00A859] text-sm font-bold flex items-center justify-center gap-2 shrink-0 transition-all"
+                  className="h-14 px-4 rounded-xl border border-[#00A859] bg-white hover:bg-[#00A859]/5 active:scale-[0.99] text-[#00A859] text-[15px] font-bold flex items-center justify-center gap-2 shrink-0 transition-all"
                 >
                   <QrCode className="w-5 h-5" />
                   <span>Scan QR</span>
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 h-13 rounded-xl bg-[#00A859] hover:bg-[#00944E] active:scale-[0.99] text-white text-[15px] font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  className="flex-1 h-14 rounded-xl bg-[#00A859] hover:bg-[#00944E] active:scale-[0.99] text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
                   <span>Send Now</span>
                   <ArrowRight className="w-4 h-4" />
