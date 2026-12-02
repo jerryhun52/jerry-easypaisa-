@@ -35,8 +35,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const { fullDateStr, timeStr } = formatLiveDateTime(transfer.timestamp);
   const displayAccount = formatAccountDisplay(transfer.accountNumber, transfer.maskAccount);
   const cleanAcc = transfer.accountNumber.replace(/\s+/g, '');
+  const hasName = Boolean(transfer.receiverName.trim());
+  const hasAccount = Boolean(cleanAcc);
   const ibanSuffix = cleanAcc.length >= 4 ? cleanAcc.slice(-4) : cleanAcc;
-  const maskedRaastIban = `PK****************${ibanSuffix}`;
+  const maskedRaastIban = hasAccount ? `PK****************${ibanSuffix}` : '';
   const isPakPay = Boolean(transfer.bank.isPakPay);
 
   const senderName = transfer.senderName || 'Muhammad Javid';
@@ -47,11 +49,15 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       `PakPay Test Wallet - Simulated Receipt`,
       `Transaction ID: #${transfer.transactionId}`,
       `Date & Time: ${fullDateStr}, ${timeStr}`,
-      `Sent to: ${transfer.receiverName} (${transfer.bank.name})`,
-      `Account Number: ${displayAccount}`,
+      `Sent to: ${hasName ? transfer.receiverName : transfer.bank.name}${
+        hasName ? ` (${transfer.bank.name})` : ''
+      }`,
+      hasAccount ? `Account Number: ${displayAccount}` : '',
       `Sent by: ${senderName} (${senderAccount})`,
       `Total Amount: Rs. ${integer}${decimals}`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     if (navigator.share) {
       try {
@@ -158,16 +164,24 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     ctx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Sent to', 36, y);
     y += 30;
-    drawRow('Name', transfer.receiverName, y);
-    y += 30;
+    if (hasName) {
+      drawRow('Name', transfer.receiverName, y);
+      y += 30;
+    }
     if (!isPakPay) {
       drawRow('Bank / Wallet', transfer.bank.shortName, y);
       y += 30;
-      drawRow('Raast IBAN', maskedRaastIban, y);
-      y += 30;
+      if (hasAccount) {
+        drawRow('Raast IBAN', maskedRaastIban, y);
+        y += 30;
+      }
     }
-    drawRow('Account Number', displayAccount, y);
-    y += 22;
+    if (hasAccount) {
+      drawRow('Account Number', displayAccount, y);
+      y += 22;
+    } else {
+      y -= 8;
+    }
     drawDivider(y);
     y += 28;
 
@@ -281,34 +295,38 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
           <div className="py-4 space-y-2.5 text-[13.5px] border-b border-[#EFEFEF]">
             <h3 className="text-[14px] font-bold text-[#1E1E1E] pb-0.5">Sent to</h3>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[#52525B]">Name</span>
-              <span className="font-medium text-[#1E1E1E] text-right">
-                {transfer.receiverName}
-              </span>
-            </div>
-            {!isPakPay && (
-              <>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#52525B]">Bank / Wallet</span>
-                  <span className="font-medium text-[#1E1E1E] text-right">
-                    {transfer.bank.name}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#52525B]">Raast IBAN</span>
-                  <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
-                    {maskedRaastIban}
-                  </span>
-                </div>
-              </>
+            {hasName && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#52525B]">Name</span>
+                <span className="font-medium text-[#1E1E1E] text-right">
+                  {transfer.receiverName}
+                </span>
+              </div>
             )}
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[#52525B]">Account Number</span>
-              <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
-                {displayAccount}
-              </span>
-            </div>
+            {(!isPakPay || (!hasName && !hasAccount)) && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#52525B]">Bank / Wallet</span>
+                <span className="font-medium text-[#1E1E1E] text-right">
+                  {transfer.bank.name}
+                </span>
+              </div>
+            )}
+            {!isPakPay && hasAccount && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#52525B]">Raast IBAN</span>
+                <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
+                  {maskedRaastIban}
+                </span>
+              </div>
+            )}
+            {hasAccount && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#52525B]">Account Number</span>
+                <span className="font-medium text-[#1E1E1E] tabular-nums text-right">
+                  {displayAccount}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="py-4 space-y-2.5 text-[13.5px] border-b border-[#EFEFEF]">

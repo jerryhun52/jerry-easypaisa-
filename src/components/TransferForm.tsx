@@ -105,14 +105,6 @@ export const TransferForm: React.FC<TransferFormProps> = ({
       amountInputRef.current?.focus();
       return;
     }
-    if (!receiverName.trim()) {
-      setError('Please enter the receiver name.');
-      return;
-    }
-    if (!accountNumber.trim()) {
-      setError('Please enter the receiver account or mobile number.');
-      return;
-    }
 
     onSend({
       amount: numeric,
@@ -347,7 +339,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                   htmlFor="receiver-name"
                   className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
-                  Receiver Name
+                  Receiver Name <span className="font-normal text-slate-400">(Optional)</span>
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -374,7 +366,8 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                   >
                     {selectedBank.category === 'wallet'
                       ? 'Mobile / Wallet Number'
-                      : 'Account Number / IBAN'}
+                      : 'Account Number / IBAN'}{' '}
+                    <span className="font-normal text-slate-400">(Optional)</span>
                   </label>
                   <button
                     type="button"
@@ -505,13 +498,19 @@ export const TransferForm: React.FC<TransferFormProps> = ({
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-[#1A1A1A] truncate">
-                              {item.receiverName}
+                              {item.receiverName || item.bank.shortName}
                             </p>
                             <p className="text-xs text-slate-500 truncate">
-                              {item.bank.shortName} &middot;{' '}
-                              <span className="tabular-nums">
-                                {formatAccountDisplay(item.accountNumber, item.maskAccount)}
-                              </span>
+                              {item.bank.shortName}
+                              {item.accountNumber ? (
+                                <>
+                                  {' '}
+                                  &middot;{' '}
+                                  <span className="tabular-nums">
+                                    {formatAccountDisplay(item.accountNumber, item.maskAccount)}
+                                  </span>
+                                </>
+                              ) : null}
                             </p>
                           </div>
                         </div>

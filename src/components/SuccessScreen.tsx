@@ -40,16 +40,23 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   const { dateStr, timeStr } = formatLiveDateTime(transfer.timestamp);
   const isEasypaisa = Boolean(transfer.bank.isEasypaisa);
   const isWallet = transfer.bank.category === 'wallet';
-  const initialLetter = transfer.receiverName.trim().charAt(0).toUpperCase() || 'R';
+  const initialLetter =
+    transfer.receiverName.trim().charAt(0).toUpperCase() ||
+    transfer.bank.shortName.charAt(0).toUpperCase() ||
+    'P';
 
   const handleShare = async () => {
     const shareText = [
-      `Rs. ${integer}${decimals} Successfully Sent to ${transfer.receiverName}`,
+      `Rs. ${integer}${decimals} Successfully Sent${
+        transfer.receiverName ? ` to ${transfer.receiverName}` : ''
+      }`,
       `Bank/Wallet: ${transfer.bank.name}`,
-      `Account/Number: ${displayAccount}`,
+      displayAccount ? `Account/Number: ${displayAccount}` : '',
       `Date & Time: ${dateStr}, ${timeStr}`,
       `Transaction ID: ${transfer.transactionId}`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     if (navigator.share) {
       try {
@@ -141,9 +148,11 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
 
         {/* Receiver Details */}
         <div className="mt-4 px-6 text-center max-w-full">
-          <p className="text-[17px] font-medium text-[#1E1E1E] leading-snug break-words">
-            {transfer.receiverName}
-          </p>
+          {transfer.receiverName && (
+            <p className="text-[17px] font-medium text-[#1E1E1E] leading-snug break-words">
+              {transfer.receiverName}
+            </p>
+          )}
 
           {!isEasypaisa && (
             <p className="text-[16px] font-normal text-[#1E1E1E] mt-1 leading-snug break-words">
@@ -151,16 +160,18 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
             </p>
           )}
 
-          <div className="mt-1.5 flex items-center justify-center gap-2">
-            {isEasypaisa ? (
-              <EasypaisaSmallLogo className="w-[19px] h-[19px] shrink-0" />
-            ) : (
-              <BankMicroIcon className="w-[19px] h-[19px] shrink-0" />
-            )}
-            <span className="text-[16px] font-normal text-[#262626] tabular-nums tracking-tight">
-              {displayAccount}
-            </span>
-          </div>
+          {displayAccount && (
+            <div className="mt-1.5 flex items-center justify-center gap-2">
+              {isEasypaisa ? (
+                <EasypaisaSmallLogo className="w-[19px] h-[19px] shrink-0" />
+              ) : (
+                <BankMicroIcon className="w-[19px] h-[19px] shrink-0" />
+              )}
+              <span className="text-[16px] font-normal text-[#262626] tabular-nums tracking-tight">
+                {displayAccount}
+              </span>
+            </div>
+          )}
 
           {/* Live Date & Time */}
           <p className="mt-2.5 text-[13.5px] font-normal text-[#6B7280] tabular-nums">

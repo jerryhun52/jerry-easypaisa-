@@ -10,6 +10,8 @@ export const PakPayLogo: React.FC<{ className?: string }> = ({ className = 'w-5 
   </svg>
 );
 
+export const EasypaisaSmallLogo = PakPayLogo;
+
 export const WalletGraphicBadge: React.FC<{ className?: string }> = ({ className = 'w-14 h-12' }) => (
   <svg viewBox="0 0 72 60" fill="none" className={className} aria-hidden="true">
     <rect x="6" y="14" width="50" height="36" rx="10" fill="#0B8F4E" />
